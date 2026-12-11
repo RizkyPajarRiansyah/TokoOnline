@@ -11,11 +11,15 @@
     <!-- Favicon icon -->
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('image/icon_univ_bsi.png') }}">
     <title>Prian Store Part</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="stylesheet" type="text/css" href="{{ asset('backend/extra-libs/multicheck/multicheck.css') }}">
     <link href="{{ asset('backend/libs/datatables.net-bs4/css/dataTables.bootstrap4.css') }}" rel="stylesheet">
     <link href="{{ asset('backend/dist/css/style.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('backend/dist/css/theme-orange.css') }}?v=5" rel="stylesheet">
+    <link href="{{ asset('backend/dist/css/theme-orange.css') }}?v=7" rel="stylesheet">
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
@@ -49,7 +53,7 @@
                     <a class="nav-toggler waves-effect waves-light d-block d-md-none" href="javascript:void(0)">
                         <i class="ti-menu ti-close"></i>
                     </a>
-                    <a class="navbar-brand" href="index.html">
+                    <a class="navbar-brand" href="{{ route('backend.beranda') }}">
                         <span class="logo-text"><span>Prian</span> Store Part</span>
                     </a>
                     <!-- Toggle which is visible on mobile only -->
@@ -78,12 +82,16 @@
                     <ul class="navbar-nav ms-auto">
                         <!-- User profile and search -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-muted waves-effect waves-dark pro-pic" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle waves-effect waves-dark pro-pic topbar-profile" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 @if (Auth::user()->foto)
                                 <img src="{{ asset('storage/img-user/' . Auth::user()->foto) }}" alt="user" class="rounded-circle" width="31">
                                 @else
                                 <img src="{{ asset('storage/img-user/siganteng.jpg') }}" alt="user" class="rounded-circle" width="31">
                                 @endif
+                                <span class="topbar-profile-info">
+                                    <strong>{{ Auth::user()->name }}</strong>
+                                    <small>{{ Auth::user()->role == 1 ? 'Super Admin' : 'Admin' }}</small>
+                                </span>
                             </a>
                             <div class="dropdown-menu dropdown-menu-end user-dd animated">
                                 <a class="dropdown-item" href="{{ route('backend.user.edit', Auth::user()->id) }}">
@@ -111,28 +119,30 @@
                 <!-- Sidebar navigation-->
                 <nav class="sidebar-nav">
                     <ul id="sidebarnav" class="p-t-30">
+                        <li class="sidebar-section-label">Menu Utama</li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link waves-effect waves-dark sidebar-link" href="{{ route('backend.beranda') }}" aria-expanded="false">
+                            <a class="sidebar-link waves-effect waves-dark sidebar-link {{ request()->routeIs('backend.beranda') ? 'active' : '' }}" href="{{ route('backend.beranda') }}" aria-expanded="false">
                                 <i class="mdi mdi-view-dashboard"></i><span class="hide-menu">Beranda</span>
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link waves-effect waves-dark sidebar-link" href="{{ route('backend.user.index') }}" aria-expanded="false">
+                            <a class="sidebar-link waves-effect waves-dark sidebar-link {{ request()->routeIs('backend.user.*') ? 'active' : '' }}" href="{{ route('backend.user.index') }}" aria-expanded="false">
                                 <i class="mdi mdi-account"></i><span class="hide-menu">User</span>
                             </a>
                         </li>
+                        <li class="sidebar-section-label">Katalog</li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark {{ request()->routeIs('backend.kategori.*') || request()->routeIs('backend.produk.*') ? 'active' : '' }}" href="javascript:void(0)" aria-expanded="{{ request()->routeIs('backend.kategori.*') || request()->routeIs('backend.produk.*') ? 'true' : 'false' }}">
                                 <i class="mdi mdi-shopping"></i><span class="hide-menu">Data Produk</span>
                             </a>
-                            <ul aria-expanded="false" class="collapse first-level">
+                            <ul aria-expanded="{{ request()->routeIs('backend.kategori.*') || request()->routeIs('backend.produk.*') ? 'true' : 'false' }}" class="collapse first-level {{ request()->routeIs('backend.kategori.*') || request()->routeIs('backend.produk.*') ? 'show' : '' }}">
                                 <li class="sidebar-item">
-                                    <a href="{{ route('backend.kategori.index') }}" class="sidebar-link">
+                                    <a href="{{ route('backend.kategori.index') }}" class="sidebar-link {{ request()->routeIs('backend.kategori.*') ? 'active' : '' }}">
                                         <i class="fas fa-tags theme-menu-icon"></i><span class="hide-menu">Kategori</span>
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="{{ route('backend.produk.index') }}" class="sidebar-link">
+                                    <a href="{{ route('backend.produk.index') }}" class="sidebar-link {{ request()->routeIs('backend.produk.*') ? 'active' : '' }}">
                                         <i class="fas fa-box-open theme-menu-icon"></i><span class="hide-menu">Produk</span>
                                     </a>
                                 </li>
@@ -170,7 +180,8 @@
             <!-- footer -->
             <!-- ============================================================== -->
             <footer class="footer text-center">
-                Web Programming. Studi Kasus Toko Online <a href="https://bsi.ac.id/">Kuliah..? BSI Aja !!!</a>
+                &copy; {{ date('Y') }} Prian Store Part &middot; Web Programming Studi Kasus Toko Online &middot;
+                <a href="https://bsi.ac.id/">Kuliah..? BSI Aja !!!</a>
             </footer>
             <!-- ============================================================== -->
             <!-- End footer -->

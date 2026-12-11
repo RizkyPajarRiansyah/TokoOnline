@@ -48,7 +48,7 @@
             </div>
         </div>
         <div class="table-responsive">
-            <table id="zero_config" class="table table-striped table-bordered admin-data-table">
+            <table id="zero_config" class="table table-hover table-bordered admin-data-table">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -64,7 +64,11 @@
                                 <td>{{ $loop->iteration }}</td>
                                 <td>
                                     <div class="admin-user-info">
-                                        <span class="admin-user-avatar">{{ strtoupper(substr($row->name, 0, 1)) }}</span>
+                                        @if ($row->foto)
+                                            <img src="{{ asset('storage/img-user/' . $row->foto) }}" alt="Foto {{ $row->name }}" class="admin-thumb" style="width: 2.7rem; height: 2.7rem; border-radius: 50%; object-fit: cover;">
+                                        @else
+                                            <span class="admin-user-avatar">{{ strtoupper(substr($row->name, 0, 1)) }}</span>
+                                        @endif
                                         <div>
                                             <strong>{{ $row->name }}</strong>
                                             <span>{{ $row->email }}</span>
